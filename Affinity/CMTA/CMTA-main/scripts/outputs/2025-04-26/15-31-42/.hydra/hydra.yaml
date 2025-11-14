@@ -1,0 +1,147 @@
+hydra:
+  run:
+    dir: outputs/${now:%Y-%m-%d}/${now:%H-%M-%S}
+  sweep:
+    dir: multirun/${now:%Y-%m-%d}/${now:%H-%M-%S}
+    subdir: ${hydra.job.num}
+  hydra_logging:
+    version: 1
+    formatters:
+      simple:
+        format: '[%(asctime)s][HYDRA] %(message)s'
+    handlers:
+      console:
+        class: logging.StreamHandler
+        formatter: simple
+        stream: ext://sys.stdout
+    root:
+      level: INFO
+      handlers:
+      - console
+    loggers:
+      logging_example:
+        level: DEBUG
+    disable_existing_loggers: false
+  job_logging:
+    version: 1
+    formatters:
+      simple:
+        format: '[%(asctime)s][%(name)s][%(levelname)s] - %(message)s'
+    handlers:
+      console:
+        class: logging.StreamHandler
+        formatter: simple
+        stream: ext://sys.stdout
+      file:
+        class: logging.FileHandler
+        formatter: simple
+        filename: ${hydra.job.name}.log
+    root:
+      level: INFO
+      handlers:
+      - console
+      - file
+    disable_existing_loggers: false
+  sweeper:
+    _target_: hydra._internal.core_plugins.basic_sweeper.BasicSweeper
+    max_batch_size: null
+  launcher:
+    _target_: hydra._internal.core_plugins.basic_launcher.BasicLauncher
+  help:
+    app_name: ${hydra.job.name}
+    header: '${hydra.help.app_name} is powered by Hydra.
+
+      '
+    footer: 'Powered by Hydra (https://hydra.cc)
+
+      Use --hydra-help to view Hydra specific help
+
+      '
+    template: '${hydra.help.header}
+
+      == Configuration groups ==
+
+      Compose your configuration from those groups (group=option)
+
+
+      $APP_CONFIG_GROUPS
+
+
+      == Config ==
+
+      Override anything in the config (foo.bar=value)
+
+
+      $CONFIG
+
+
+      ${hydra.help.footer}
+
+      '
+  hydra_help:
+    hydra_help: ???
+    template: 'Hydra (${hydra.runtime.version})
+
+      See https://hydra.cc for more info.
+
+
+      == Flags ==
+
+      $FLAGS_HELP
+
+
+      == Configuration groups ==
+
+      Compose your configuration from those groups (For example, append hydra/job_logging=disabled
+      to command line)
+
+
+      $HYDRA_CONFIG_GROUPS
+
+
+      Use ''--cfg hydra'' to Show the Hydra config.
+
+      '
+  output_subdir: .hydra
+  overrides:
+    hydra: []
+    task:
+    - setup=metaworld
+    - setup.algo=CMTA_info2500_mt10
+    - env=metaworld-mt10
+    - agent=state_sac
+    - experiment.num_eval_episodes=1
+    - experiment.num_train_steps=2000000
+    - experiment.eval_only=False
+    - experiment.random_pos=False
+    - setup.seed=1
+    - setup.dir_name=logs_fix
+    - replay_buffer.batch_size=1280
+    - agent.multitask.num_envs=10
+    - agent.multitask.should_use_disentangled_alpha=True
+    - agent.multitask.should_use_task_encoder=True
+    - agent.encoder.type_to_select=moe
+    - agent.multitask.should_use_multi_head_policy=False
+    - agent.encoder.moe.task_id_to_encoder_id_cfg.mode=rnn_attention
+    - agent.encoder.moe.num_experts=6
+    - agent.multitask.actor_cfg.should_condition_model_on_task_info=False
+    - agent.multitask.actor_cfg.should_condition_encoder_on_task_info=True
+    - agent.multitask.actor_cfg.should_concatenate_task_info_with_encoder=True
+    - agent.multitask.task_encoder_cfg.model_cfg.pretrained_embedding_cfg.should_use=False
+  job:
+    name: main
+    override_dirname: agent.encoder.moe.num_experts=6,agent.encoder.moe.task_id_to_encoder_id_cfg.mode=rnn_attention,agent.encoder.type_to_select=moe,agent.multitask.actor_cfg.should_concatenate_task_info_with_encoder=True,agent.multitask.actor_cfg.should_condition_encoder_on_task_info=True,agent.multitask.actor_cfg.should_condition_model_on_task_info=False,agent.multitask.num_envs=10,agent.multitask.should_use_disentangled_alpha=True,agent.multitask.should_use_multi_head_policy=False,agent.multitask.should_use_task_encoder=True,agent.multitask.task_encoder_cfg.model_cfg.pretrained_embedding_cfg.should_use=False,agent=state_sac,env=metaworld-mt10,experiment.eval_only=False,experiment.num_eval_episodes=1,experiment.num_train_steps=2000000,experiment.random_pos=False,replay_buffer.batch_size=1280,setup.algo=CMTA_info2500_mt10,setup.dir_name=logs_fix,setup.seed=1,setup=metaworld
+    id: ???
+    num: ???
+    config_name: config
+    env_set: {}
+    env_copy: []
+    config:
+      override_dirname:
+        kv_sep: '='
+        item_sep: ','
+        exclude_keys: []
+  runtime:
+    version: 1.0.5
+    cwd: /data/zhangteng/CMTA/CMTA_aff/seed1/CMTA-main/scripts
+  verbose: false
